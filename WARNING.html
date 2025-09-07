@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WARNING</title>
+<style>
+  html,body{height:100%;margin:0;font-family:monospace;background:#000;color:#fff;overflow:hidden}
+  .overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:flash 1s infinite}
+  @keyframes flash{0%{background:#000;}50%{background:#200;}100%{background:#000;}}
+  @keyframes flashFast{0%{background:#000;}50%{background:#400;}100%{background:#000;}}
+  .flash-fast{animation:flashFast 0.3s infinite !important;}
+  
+  h1{font-size:clamp(32px,7vw,72px);color:#ff0000;margin:0 0 12px;text-shadow:0 0 20px #f00}
+  .count{font-size:clamp(40px,10vw,120px);font-weight:900;margin:12px 0;text-shadow:0 0 20px #f00}
+  .lead{font-size:18px;margin-bottom:20px}
+  .controls{display:flex;flex-direction:column;gap:12px;margin-top:18px;align-items:center}
+  input{font-size:20px;text-align:center;padding:10px;width:160px;border:none;border-radius:8px;outline:none;letter-spacing:8px}
+  button{background:#222;color:#fff;border:2px solid #ff0000;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold}
+  button:hover{background:#400}
+  .hidden{display:none}
+  .reveal-box{background:#111;padding:20px;border-radius:12px;margin-top:24px;color:#0f0;font-size:20px;text-shadow:0 0 10px #0f0}
+
+  @keyframes shake {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-10px, 0); }
+    40% { transform: translate(10px, 0); }
+    60% { transform: translate(-10px, 0); }
+    80% { transform: translate(10px, 0); }
+    100% { transform: translate(0, 0); }
+  }
+  .shake { animation: shake 0.4s; }
+
+  @keyframes flashRed {
+    0% { background: rgba(255,0,0,0.8); }
+    100% { background: transparent; }
+  }
+  .flash-red::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    background:rgba(255,0,0,0.8);
+    animation:flashRed 0.3s ease;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<div class="overlay" id="overlay">
+  <h1>⚠️!! SYSTEM LOCKED !!⚠️</h1>
+  <div class="lead">Sistem Anda terkunci.<br><br>Data anda sudah saya simpan Transfer 1.000.000 ke rekening kami atau data file anda akan kami sebar.<br><br>Hitungan mundur dimulai...</div>
+  <div class="count" id="count">00:05:00</div>
+
+  <div class="controls">
+    <input type="password" id="pin" maxlength="4" placeholder="****">
+    <button id="unlockBtn">Masukkan PIN</button>
+  </div>
+
+  <div id="revealBox" class="reveal-box hidden"></div>
+</div>
+
+<audio id="beep" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+<script>
+(function(){
+  let seconds = 60; // 5 menit
+  let timerId;
+
+  // === SET PIN DI SINI ===
+  const correctPIN = "2025";  
+
+  // === GANTI LINK WEBSITE DI SINI ===
+  const redirectURL = "https://www.xnxx.com"; 
+
+  const countEl = document.getElementById("count");
+  const unlockBtn = document.getElementById("unlockBtn");
+  const revealBox = document.getElementById("revealBox");
+  const pinInput = document.getElementById("pin");
+  const funnyMusic = document.getElementById("funnyMusic");
+  const overlay = document.getElementById("overlay");
+  const beep = document.getElementById("beep");
+
+  function fmt(s){
+    let m = String(Math.floor(s/60)).padStart(2,"0");
+    let sec = String(s%60).padStart(2,"0");
+    return m+":"+sec;
+  }
+
+  function tick(){
+    countEl.textContent = fmt(seconds);
+
+    if(seconds > 10){
+      // beep normal
+      beep.currentTime = 0;
+      beep.play().catch(()=>{});
+    } else if (seconds > 0){
+      // beep cepat (2x per detik)
+      beep.currentTime = 0;
+      beep.play().catch(()=>{});
+      setTimeout(()=>{
+        beep.currentTime = 0;
+        beep.play().catch(()=>{});
+      }, 500);
+      overlay.classList.add("flash-fast");
+    }
+
+    if(seconds>0){ 
+      seconds--; 
+    } else {
+      clearInterval(timerId);
+      window.location.href = redirectURL;
+    }
+  }
+
+  function showReveal(){
+    revealBox.classList.remove("hidden");
+    revealBox.textContent = "PRANK 😂 — SISTEM ANDA AMAN!";
+    funnyMusic.play().catch(()=>{});
+  }
+
+  unlockBtn.addEventListener("click",()=>{
+    if(pinInput.value === correctPIN){
+      clearInterval(timerId);
+      showReveal();
+    } else {
+      overlay.classList.add("shake");
+      setTimeout(()=>overlay.classList.remove("shake"),500);
+      overlay.classList.add("flash-red");
+      setTimeout(()=>overlay.classList.remove("flash-red"),300);
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200]); 
+      }
+    }
+  });
+
+  timerId = setInterval(tick,1000);
+  tick();
+})();
+</script>
+</body>
+</html>
